@@ -65,3 +65,4 @@
 - 2026-11-29: [create-plan-chats Skill](.agents/skills/create-plan-chats/SKILL.md) を追加。作業状況の6工程に対応する担当チャットの役割設定と、各工程を始める合図を別々に定義。Skillの形式、参照先、工程名の一致を確認。
 - 2026-11-29: [create-plan-chats](.agents/skills/create-plan-chats/SKILL.md) とひな型を、検討・実装・検証の3種類の担当チャットに修正。検証チャットは作業状況表からその時点の検証対象を確認する。
 - 2026-11-29: planの検討用 `discuss-plan`、コードの実装用 `implement-code`、ビルド・テスト実行・コードレビューなどの検証用 `verify-work` を新規作成。3つのSkillの形式を確認。
+- 2026-11-30: [create-verifier](.agents/skills/create-verifier/SKILL.md) に、[verf] の着手条件、ビルド・テスト実行・手順に沿った目視や操作の確認・コードレビュー、status.md への検証結果の記録を定義。Skillの形式を確認。
