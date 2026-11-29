@@ -28,3 +28,40 @@
 - 2026-11-26: ビルド専用フォルダーにPyInstaller 6.22.3を導入し、Windows x64用の単体exe dist/FirstJump.exe を生成。初回起動時のWinError 2を再現し、Pyxelが初期化時に参照するfirst_jumpディレクトリへapp.pyを同梱して再ビルド。Windows 11の開発機で、日本語・空白を含む一時フォルダーにexeだけをコピーし、Python関連の環境変数を外して起動。First Jumpウィンドウの応答と終了コード0を確認。自動試験56件合格。開発環境のない別端末での動作は未確認。
 - 2026-11-26: docs/plans/1_jump_action/spec.md の実行ファイル配布要件を更新。ZIPにまとめず.exeを直接配布し、確認しやすい配布物とする旨を明記。
 - 2026-11-26: 配布物をZIPにまとめないという指定に合わせ、Pyxel 3.0.4の package と app2exe でフォルダー版を生成。配布対象は dist/FirstJump/ 一式（FirstJump.exe と _internal/）。Windows 11の開発機でPython関連の環境変数を外して起動し、ゲーム画面の応答と終了コード0を確認。自動テスト56件合格。開発環境のない別PCでの起動は未確認。
+
+- 2026-11-27: 実装と検証を別エージェントで進めた経過、画面・実機確認の引き継ぎで不足していた点、公開事例、次回試す運用案を [振り返り](docs/references/multi_agent_workflow_review.md) に記録。
+- 2026-11-27: [振り返り](docs/references/multi_agent_workflow_review.md#5-運用を具体化するための検討項目) に、プロンプトのひな型・作成・実行・状態伝達の検討項目と、引き継ぎから具体化する順番を追記。
+- 2026-11-27: [振り返り](docs/references/multi_agent_workflow_review.md#6-状態の伝達とチャットの開始合図) に、共有確認表での状態の引き継ぎ、担当チャットの開始合図、将来の自動化方針を追記。
+- 2026-11-27: [振り返り](docs/references/multi_agent_workflow_review.md#6-状態の伝達とチャットの開始合図) に、検証指示書を用意する担当と時期、確認待ちに移すための条件を追記。
+- 2026-11-27: 複数エージェントの運用案を、新しいチャットからの着手、実機待ち、差し戻しの場面で机上検証。共有確認表の参照方法、受け入れ条件と全手順の対応、未実施を含む結果の返却、修正版に対する判定の扱いを検討事項として整理。
+- 2026-11-28: [振り返り](docs/references/multi_agent_workflow_review.md#6-状態の伝達とチャットの開始合図) に、共有確認表の初期状態を記録する担当と、既存計画で完了状況が不明な場合の扱いを追記。
+- 2026-11-28: [振り返り](docs/references/multi_agent_workflow_review.md#7-共有確認表の書式案) に、`status.md` と `verification.md` のファイル名・配置案、共有確認表の記入例を保存。
+- 2026-11-28: [create-plan Skill](.agents/skills/create-plan/SKILL.md) を追加。`spec.md`、`design.md`、`status.md`、`exec-prompt` の書式を定義し、検証手順は各プロンプトの完了条件、対象の版と結果は `status.md` に記録する形に整理。Skillの形式を確認。
+- 2026-11-28: 統合版 `create-plan` を、`create-design`・`create-exec-prompt`・`create-status` に分割。各ひな型を個別のMarkdownとして配置し、共通ルールは [.agents/skills/plan-common.md](.agents/skills/plan-common.md) を参照する形に整理。仕様作成は既存の `create-spec` が担当。3つのSkillの形式と参照先を確認。
+- 2026-11-28: `create-spec`・`create-design`・`create-exec-prompt`・`create-status`、各ひな型、共通ルールをローカルPlugin `dist/plan-workflow` に同梱。マニフェスト、4つのSkillの形式、参照先、元ファイルとの一致を確認。
+- 2026-11-28: 当面は `.agents/skills/` の4つのSkillを直接使う方針とし、試作の `dist/plan-workflow` を削除。4つのSkill、ひな型、共通ルールの配置を確認。
+- 2026-11-28: plan文書を作成・更新する3つのSkillを [create-plan](.agents/skills/create-plan/SKILL.md) に集約。設計書・実装指示書・作業状況表のひな型は `assets/`、共通ルールは `references/` に配置。仕様の作成・更新は既存の `create-spec` が担当。
+- 2026-11-28: `create-plan` の共通ルールを [SKILL.md](.agents/skills/create-plan/SKILL.md) の本文に統合。3つのひな型は `assets/` から参照する構成とした。
+- 2026-11-28: plan編集用の [edit-plan Skill](.agents/skills/edit-plan/SKILL.md) を新規作成。仕様・設計・実装指示・作業状況を同じplanの構成要素として扱い、4つのひな型を `assets/` に配置。Skillの形式と参照先を確認。
+- 2026-11-28: [edit-plan](.agents/skills/edit-plan/SKILL.md) に、対象planの選び方、配置・命名、実装指示の完了条件を明記し、Skill内の AGENTS.md への参照を解消。4つのひな型への参照とSkillの形式を確認。
+- 2026-11-28: [edit-plan](.agents/skills/edit-plan/SKILL.md) の説明と見出しを「plans編集」に整理。「plan作成」と「最新planの編集」を分け、編集対象を通し番号が最大のplanに限定。Skillの形式とひな型への参照を確認。
+- 2026-11-28: `edit-plan` のplan作成手順を [assets/create-plan.md](.agents/skills/edit-plan/assets/create-plan.md) に分離し、`SKILL.md` から参照する構成に変更。Skillの形式と参照先を確認。
+- 2026-11-28: [edit-plan](.agents/skills/edit-plan/SKILL.md) の「plan作成」と「文書ごとの書き方」を「参照先」に統合。作成手順と4つのひな型を同じ表に配置し、Skillの形式と参照先を確認。
+- 2026-11-28: [edit-plan](.agents/skills/edit-plan/SKILL.md) の「参照先」を、リンク名とファイル名だけを並べた形式に変更。5つの参照先とSkillの形式を確認。
+- 2026-11-29: [edit-planの仕様書ひな型](.agents/skills/edit-plan/assets/spec.md) に、対象と対象外、制約、機能要件と受け入れ条件の対応を記入する欄を追加。
+- 2026-11-29: [仕様作成の手順](.agents/skills/edit-plan/assets/spec.md) に、仕様書・設計書・実装指示の役割だけを追記。
+- 2026-11-29: [設計書作成の手順](.agents/skills/edit-plan/assets/design.md) に、仕様を実現する設計方針と技術的判断の理由を記述する旨を追記。
+- 2026-11-29: [実装指示書作成の手順](.agents/skills/edit-plan/assets/exec-prompt.md) に、仕様と設計をもとに変更内容と完了の確認方法を書く旨を追記し、既存の書式をコードブロックに整理。
+- 2026-11-29: [実装指示書の書式](.agents/skills/edit-plan/assets/exec-prompt.md) の完了条件に、検証前の環境や開始状態、順番に実施する検証手順、合格条件、証跡の記入欄を明記。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) を作成。工程の状態、検証対象の版、次の対応、実装指示書の確認項目ごとの検証結果を記録する書式を定義。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) に、plan直下の status.md にコピーするテンプレートであることを明記。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) を、仕様作成・仕様の検証・仕様以外のplan作成・planの検証・実装・実装の検証の6段階に更新。不備の指摘と修正後の確認を記録できる書式に整理。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) の表を廃止。工程は箇条書き、検証結果は検証後に確認内容・参照先・結果と指摘などの詳細を追記する書式に変更。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) に、工程の状態と検証結果の各項目に記入する内容を追記。ユーザーが変更したテンプレートの書式を保持。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) の工程の状態に、状態名と記入条件、仕様作成から検証への引き継ぎ例を追記。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) の工程の状態欄について、記入する状態名を説明行に直接列挙。
+- 2026-11-29: [作業状況表作成の手順](.agents/skills/edit-plan/assets/status.md) の検証結果側の状態欄に、完了・要修正・保留の記入条件を明記。
+- 2026-11-29: edit-plan Skill全体をレビュー。Skillの形式、5つの参照先、実装指示書の必須4項目を確認。plan作成時の検証順、実装指示書の管理ルール、作業状況表の検証結果の追記先、Markdown表示の階層に改善点を確認。
+- 2026-11-29: [create-plan-chats Skill](.agents/skills/create-plan-chats/SKILL.md) を追加。作業状況の6工程に対応する担当チャットの役割設定と、各工程を始める合図を別々に定義。Skillの形式、参照先、工程名の一致を確認。
+- 2026-11-29: [create-plan-chats](.agents/skills/create-plan-chats/SKILL.md) とひな型を、検討・実装・検証の3種類の担当チャットに修正。検証チャットは作業状況表からその時点の検証対象を確認する。
+- 2026-11-29: planの検討用 `discuss-plan`、コードの実装用 `implement-code`、ビルド・テスト実行・コードレビューなどの検証用 `verify-work` を新規作成。3つのSkillの形式を確認。
