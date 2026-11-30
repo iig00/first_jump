@@ -1,47 +1,124 @@
 # システム構成
 
-更新日: 2026-11-26
+## アーキテクチャ図
 
-## 現在の状態
+### 全体図
 
-現在はPythonパッケージの雛形で、ゲームは未実装。`src/first_jump/__init__.py` の `main()` は文字列を出力する。`pyproject.toml` はPython >=3.13、Pyxel >=3.0.4、`first-jump` の起動口を定義し、`uv.lock` はPyxel 3.0.4を記録している。以下の構成は最新planに基づく実装予定である。
+```mermaid
+flowchart LR
+    subgraph FirstJump["first_jump/"]
+        Application["application"]
+        Controls["controls/"]
+        Display["display/"]
+        Window["window/"]
+        Gameplay["gameplay/"]
+        Shared["shared definitions"]
 
-仕様と技術判断は [spec.md](docs/plans/1_jump_action/spec.md) と [design.md](docs/plans/1_jump_action/design.md) に置く。実装指示は同planの [exec-prompt/active](docs/plans/1_jump_action/exec-prompt/active/) に置く。実装時は `docs/plans/` の通し番号が最大のplanを確認し、過去planを参照しない。
+        Application -.-> Controls
+        Application -.-> Display
+        Application -.-> Window
+        Application -.-> Gameplay
+        Application -.-> Shared
 
-## 実行構成と責務
-
-Windows 11上のローカルゲーム。Pyxelが入力・描画・更新ループを担い、ゲーム規則はPythonだけで動作する。ネットワーク接続、サーバー、データベース、永続保存は使用しない。
-
-```text
-first-jump / 配布exe
-  └─ __init__.main → app（Pyxelとライフサイクル）
-                      ├─ input（実デバイス → InputFrame）
-                      ├─ game（状態遷移・固定時間更新）
-                      │   ├─ model（プレイヤー・足場・状態）
-                      │   ├─ stage（16足場・物理定数）
-                      │   └─ collision（上面交差・一時除外）
-                      ├─ render（状態 → 描画）
-                      └─ viewport（拡縮・余白・座標変換）
+        Display -.-> Gameplay
+        Controls -.-> Shared
+        Display -.-> Shared
+        Window -.-> Shared
+        Gameplay -.-> Shared
+    end
 ```
 
-モジュールは `src/first_jump/`、自動試験は `tests/` に配置予定。gameとcollisionはPyxelやウィンドウに依存させず、入力は毎ステップのコマンドへ変換する。描画はゲーム状態を読み取るだけとする。設定値とステージ座標はstageに集約する。
+### 詳細図 · shared definitions
 
-## データと処理の流れ
+```mermaid
+flowchart LR
+    subgraph FirstJump["first_jump/"]
+        Controls["controls/"]
+        Gameplay["gameplay/"]
+        Display["display/"]
+        Window["window/"]
+        Application["application"]
 
-640×360の論理座標、60 Hz固定更新を使う。inputが左右・ジャンプ・再挑戦を取得し、gameが状態を更新し、renderが同じ状態から表示する。表示寸法は物理値へ影響させない。
+        subgraph Shared["shared definitions"]
+            Contracts["contracts"]
+            Geometry["geometry"]
+        end
 
-地上ジャンプの成立、初速付与、足場色反転を一体で扱い、その後に有効足場との上面交差を判定する。再有効化時に重なる足場は離脱まで一時除外する。位置は小数で保持し、連続式による下降中の上面通過で着地を判定する。詳細な順序と境界条件はdesignに定める。
+        Controls -.-> Contracts
+        Gameplay -.-> Contracts
+        Display -.-> Contracts
 
-状態はPLAYING、FALLING、CLEAR。落下演出終了または再挑戦は共通のresetへ戻る。位置・速度・接地・色・衝突除外・演出時間を初期化する。休憩足場は再開地点にしない。入力の前回状態は再開時の実入力と同期する。
+        Gameplay -.-> Geometry
+        Display -.-> Geometry
+        Window -.-> Geometry
+        Application -.-> Geometry
+    end
+```
 
-## 描画・配布の境界
+### 詳細図 · gameplay/
 
-基準画面全体を16:9で収め、ウィンドウの余剰領域に余白を置く。マウスのボタン操作も同じ座標変換を用いる。足場の有効性と表示は同じゲーム状態から取得し、色だけでなく模様・輪郭で状態を伝える。日本語の必要字形は実行ファイルに含める。
+```mermaid
+flowchart LR
+    subgraph FirstJump["first_jump/"]
+        Application["application"]
+        Display["display/"]
 
-配布物は必要なランタイムを含む単体 `.exe`。生成方式、リサイズ、既定キーの抑制、日本語描画は最初の実装工程で実現性を確認する。現時点ではexe生成・動作確認とも未実施。依存追加・定義や設定の変更・外部アクセスは別途許可が必要。
+        subgraph Gameplay["gameplay/"]
+            Session["game session"]
+            Model["game model"]
+            Stage["stage settings"]
+            Collision["collision detection"]
+            Enemy["enemy behavior"]
+        end
 
-## 検証と文書管理
+        subgraph Shared["shared definitions"]
+            Contracts["contracts"]
+            Geometry["geometry"]
+        end
 
-純粋な規則はunittestで状態・衝突・入力列による経路を確認し、Pyxelとの接続、実パッド、表示、Windows配布は手動で確認する。受け入れ条件との対応表はdesignに集約する。
+        Application -.-> Session
+        Application -.-> Stage
+        Display -.-> Model
+        Display -.-> Stage
 
-仕様はspec、技術判断はdesign、工程はexec-prompt、作業記録はWORK_LOGに分ける。WORK_LOGを仕様や編集許可の根拠にしない。実装で構成が確定した段階に本書を更新し、未実装の予定を実装済みとして記載しない。
+        Session -.-> Model
+        Session -.-> Stage
+        Session -.-> Collision
+        Session -.-> Enemy
+        Session -.-> Contracts
+        Session -.-> Geometry
+        Stage -.-> Model
+        Collision -.-> Stage
+        Collision -.-> Model
+        Collision -.-> Geometry
+        Enemy -.-> Model
+    end
+```
+
+### 構成要素の説明
+
+- `first_jump/` はゲーム本体のパッケージ。
+- `application` はゲームの起動と各構成要素の組み立てを担当する。
+- `controls/` は入力機器の状態をゲーム操作に変換し、再開時に入力を同期する。
+- `gameplay/` はゲームの進行とルールを扱う。
+  - `game session` はゲームの更新と再開を管理する。
+  - `game model` はプレイヤー、足場、敵の状態と型を定義する。
+  - `stage settings` は足場と敵の配置、物理定数を定義する。
+  - `collision detection` は足場への着地と敵への接触を判定する。
+  - `enemy behavior` は敵の位置、方向、動作段階を更新する。
+- `display/` はゲーム状態を読み取り、ゲーム画面と操作案内を描画する。
+- `window/` はウィンドウを管理し、クリック位置を論理座標に変換する。
+- `shared definitions` は複数の構成要素が使う定義をまとめる。
+  - `contracts` は操作入力と入力機器の型を定義する。
+  - `geometry` は論理画面の寸法と矩形を定義する。
+
+## ファイル構成
+
+```text
+src/                   # 製品コードの配置先
+└── first_jump/        # ゲーム本体。起動、組み立て、共有定義を含む
+    ├── controls/      # 操作入力の取得と変換
+    ├── gameplay/      # ゲーム進行、ステージ設定、敵の動作、衝突判定
+    ├── display/       # ゲーム画面と操作案内の描画
+    └── window/        # ウィンドウの操作と座標変換
+```

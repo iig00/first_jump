@@ -1,6 +1,6 @@
 ---
 name: edit-plan
-description: plans編集を行う。docs/plans 配下で機能や変更の計画を作り、仕様、設計、実装・検証の指示、作業状況をそろえる。既存の計画を編集する場合は最新の plan を対象とする。
+description: plans編集を行う。docs/plans 配下で機能や変更の計画を作り、仕様、設計、実装・検証の指示、作業状況をそろえる。既存の計画を編集する場合は最新の plan を対象とする。 ARCHITECTURE.md の作成・編集にも使う。
 ---
 
 # plans編集
@@ -22,7 +22,8 @@ description: plans編集を行う。docs/plans 配下で機能や変更の計画
 [仕様作成](assets/spec.md):spec.md\
 [設計書作成](assets/design.md):design.md\
 [実装指示書作成](assets/exec-prompt.md):exec-prompt.md\
-[作業状況表作成](assets/status.md):status.md
+[作業状況表作成](assets/status.md):status.md\
+[アーキテクチャ文書の作成・編集](assets/architecture.md)
 
 ## docsディレクトリ構成
 
