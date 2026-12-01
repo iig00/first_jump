@@ -4,10 +4,13 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from first_jump.app import TITLE, Application, open_window
-from first_jump.input import Key, PadState
-from first_jump.model import Color, Device, Phase, Player
-from first_jump.stage import FALL_STEPS
-from first_jump.viewport import RETRY_BUTTON, Viewport
+from first_jump.contracts import Device
+from first_jump.controls.adapter import Key, PadState
+from first_jump.display.render import RETRY_BUTTON
+from first_jump.gameplay.enemy import initial_enemy
+from first_jump.gameplay.model import Color, Phase, Player
+from first_jump.gameplay.stage import ENEMIES, FALL_STEPS, PLATFORMS
+from first_jump.window.viewport import Viewport
 
 
 class ViewportTest(unittest.TestCase):
@@ -105,6 +108,31 @@ class ApplicationTest(unittest.TestCase):
         self.assertEqual(self.state.player, Player(68, 322, ground_id="P01"))
         self.assertIs(self.state.phase, Phase.PLAYING)
 
+    def test_normal_application_uses_standard_platforms_and_all_three_enemies(self):
+        self.assertIs(self.app.game.platforms, PLATFORMS)
+        self.assertEqual(self.state.enemies, tuple(initial_enemy(spec) for spec in ENEMIES))
+
+    def test_contact_restart_consumes_space_held_before_restart(self):
+        initial = deepcopy(self.state)
+        enemy = self.state.enemies[0]
+        self.state.player = Player(enemy.x, enemy.spec.y)
+        self.app.update()
+        self.assertIs(self.state.phase, Phase.HIT)
+        for _ in range(FALL_STEPS - 1):
+            self.app.update()
+        self.held.add(Key.SPACE)
+        with patch.object(self.app.input, "sync", wraps=self.app.input.sync) as sync:
+            self.app.update()
+            self.assertEqual(self.state, initial)
+            self.app.update()
+            self.assertEqual(sync.call_args.args[0].keys, {Key.SPACE})
+            sync.assert_called_once()
+        self.assertEqual(self.state.player, initial.player)
+        self.held.clear()
+        self.app.update()
+        self.held.add(Key.SPACE)
+        self.app.update()
+        self.assertIs(self.state.active_color, Color.BLUE)
     def test_start_held_before_clear_does_not_retry_until_repressed(self):
         self.gamepad.read.return_value = PadState(0)
         self.app.update()

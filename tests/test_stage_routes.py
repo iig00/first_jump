@@ -1,9 +1,10 @@
 import unittest
 from dataclasses import replace
 
-from first_jump.game import Game
-from first_jump.model import Color, InputFrame, Phase, Role
-from first_jump.stage import GRAVITY, JUMP_SPEED, PLATFORMS
+from first_jump.contracts import InputFrame
+from first_jump.gameplay.game import Game
+from first_jump.gameplay.model import Color, EnemyPhase, Phase, Role
+from first_jump.gameplay.stage import ENEMIES, GRAVITY, JUMP_SPEED, PLATFORMS
 
 
 IDLE = InputFrame()
@@ -37,6 +38,8 @@ class StageRoutesTest(unittest.TestCase):
         self.assertIsNotNone(departure)
         direction_at_takeoff = direction if held_frames else IDLE
         self.game.update(replace(direction_at_takeoff, jump_pressed=True))
+        enemies_at_takeoff = self.game.state.enemies
+        self.assertIs(self.game.state.phase, Phase.PLAYING)
         self.assertIsNone(self.player.ground_id, f"{departure}: takeoff failed")
         self.assertLess(self.player.vy, 0)
         self.assertIs(self.game.state.active_color, color)
@@ -51,13 +54,13 @@ class StageRoutesTest(unittest.TestCase):
                 self.assertLess(self.player.x, pass_through.right)
                 passed_top |= self.player.y + 16 <= pass_through.y
             self.game.update(direction if frame < held_frames else IDLE)
-            self.assertIsNot(self.game.state.phase, Phase.FALLING)
+            self.assertIn(self.game.state.phase, (Phase.PLAYING, Phase.CLEAR))
             if self.player.ground_id is not None:
                 self.landings.append((self.player.ground_id, self.game.state.active_color))
                 self.assertEqual(self.landings[-1], (destination, color), f"jump from {departure}")
                 if pass_through is not None:
                     self.assertTrue(passed_top)
-                return
+                return enemies_at_takeoff
         self.fail(f"{departure} did not land on {destination}")
 
     def follow(self, steps):
@@ -67,7 +70,52 @@ class StageRoutesTest(unittest.TestCase):
     def walk(self, steps, direction, ground):
         for _ in range(steps):
             self.game.update(direction)
+            self.assertIs(self.game.state.phase, Phase.PLAYING)
             self.assertEqual(self.player.ground_id, ground)
+
+    def reach_enemy_p09(self):
+        self.game = Game(enemies=ENEMIES)
+        self.follow(TO_P09[:5])
+        self.walk(112, IDLE, "P06")  # One full warning-and-dash lap.
+        self.assertEqual(self.player.x, 240)
+        self.assertIs(self.game.state.active_color, Color.BLUE)
+        self.assertEqual(self.game.state.enemies[1].x, 254)
+        self.follow(TO_P09[5:7])
+        self.walk(133, IDLE, "P08")  # One full lap is 128 frames.
+        before = self.game.state.enemies[0]
+        self.assertAlmostEqual(before.x, 146.75)
+        self.assertEqual(before.direction, 1)
+        after, _, _ = self.jump(*TO_P09[7])
+        self.assertEqual(after.direction, -before.direction)
+        self.assertAlmostEqual(after.x, before.x - 1.25)
+
+    def test_standard_route_with_enemies_clears_after_safe_waits(self):
+        self.reach_enemy_p09()
+        self.jump("P10", Color.BLUE, RIGHT, 10)
+        self.assertEqual(self.player.x, 218)
+        self.walk(111, IDLE, "P10")  # One full patrol lap is 104 frames.
+        self.jump("P11", Color.RED, RIGHT, 17)
+        self.jump("P12", Color.BLUE, RIGHT, 13)
+        self.assertIs(self.game.state.phase, Phase.CLEAR)
+
+    def test_p16_route_with_enemies_clears(self):
+        self.reach_enemy_p09()
+        self.jump("P16", Color.BLUE, RIGHT, 29)
+        self.jump("P12", Color.RED)
+        self.assertIs(self.game.state.phase, Phase.CLEAR)
+
+    def test_dasher_timing_changes_the_result_of_the_same_p06_jump(self):
+        self.game = Game(enemies=ENEMIES)
+        self.follow(TO_P09[:5])
+        self.walk(25, IDLE, "P06")
+        self.assertEqual(self.player.x, 240)
+        self.assertIs(self.game.state.active_color, Color.BLUE)
+        self.assertIs(self.game.state.enemies[1].phase, EnemyPhase.WARNING)
+        self.game.update(replace(LEFT, jump_pressed=True))
+        for _ in range(19):
+            self.game.update(LEFT)
+        self.assertIs(self.game.state.phase, Phase.HIT)
+        self.assertIs(self.game.state.enemies[1].phase, EnemyPhase.DASH)
 
     def reach_p10(self):
         self.follow(TO_P09)

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from first_jump.windows import WindowsWindow
+from first_jump.window.native import WindowsWindow
 
 
 class WindowsWindowTest(unittest.TestCase):

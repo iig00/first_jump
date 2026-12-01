@@ -30,6 +30,6 @@
     前提: プロジェクト用仮想環境に既存の Pyxel と起動口が入った Windows。
     検証手順:
       1. リポジトリ直下で `& ./.venv/Scripts/first-jump.exe` を起動する。キーボードで移動、ジャンプ、再挑戦を順に操作して閉じる。
-      2. `& ./.venv/Scripts/python.exe -B tests/runtime_probe.py` を実行し、キー入力とクリックの論理座標が画面に表示されることを確認する。
+      2. `& ./.venv/Scripts/python.exe -B tests/runtime_probe.py` を実行し、キー入力とクリックの論理座標が画面に表示されることを確認する。[通常起動と入力表示](../../noncode-test/windows_playthrough.md#通常起動と入力表示)
     合格条件: 通常起動と確認用スクリプトで import エラーが起きず、移動・ジャンプ・再挑戦と入力表示が機能する。
     証跡: 起動方法、操作結果、確認用スクリプトの表示結果。

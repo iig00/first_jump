@@ -1,10 +1,11 @@
 import unittest
 from copy import deepcopy
 
-from first_jump.collision import first_landing
-from first_jump.game import Game
-from first_jump.model import Color, GameState, InputFrame, Phase, Platform, Player
-from first_jump.stage import FALL_STEPS, PLATFORMS, STEP
+from first_jump.contracts import InputFrame
+from first_jump.gameplay.collision import first_landing
+from first_jump.gameplay.game import Game
+from first_jump.gameplay.model import Color, GameState, Phase, Platform, Player
+from first_jump.gameplay.stage import FALL_STEPS, PLATFORMS, STEP
 
 
 class GameTest(unittest.TestCase):

@@ -17,12 +17,51 @@ class Role(Enum):
 class Phase(Enum):
     PLAYING = auto()
     FALLING = auto()
+    HIT = auto()
     CLEAR = auto()
 
 
-class Device(Enum):
-    KEYBOARD = auto()
-    GAMEPAD = auto()
+class EnemyKind(Enum):
+    REVERSER = auto()
+    DASHER = auto()
+    CRAWLER = auto()
+
+
+class EnemyPhase(Enum):
+    PATROL = auto()
+    REST = auto()
+    WARNING = auto()
+    DASH = auto()
+
+
+@dataclass(frozen=True)
+class EnemySpec:
+    kind: EnemyKind
+    left: float
+    right: float
+    y: float
+    width: int
+    height: int
+    speed: float
+    rest_seconds: float = 0.0
+    warning_seconds: float = 0.0
+
+
+@dataclass(frozen=True)
+class Enemy:
+    spec: EnemySpec
+    x: float
+    direction: int = 1
+    phase: EnemyPhase = EnemyPhase.PATROL
+    elapsed: float = 0.0
+
+
+@dataclass(frozen=True)
+class EnemyMotion:
+    start: float
+    end: float
+    enemy: Enemy
+    vx: float
 
 
 @dataclass(frozen=True)
@@ -59,13 +98,4 @@ class GameState:
     active_color: Color = Color.RED
     fall_steps: int = 0
     excluded: set[str] = field(default_factory=set)
-
-
-@dataclass(frozen=True)
-class InputFrame:
-    left: bool = False
-    right: bool = False
-    jump_pressed: bool = False
-    reset_pressed: bool = False
-    start_pressed: bool = False
-    click: tuple[float, float] | None = None
+    enemies: tuple[Enemy, ...] = ()

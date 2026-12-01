@@ -1,9 +1,5 @@
-from .model import Color, Platform, Role
+from .model import Color, EnemyKind, EnemySpec, Platform, Role
 
-WIDTH = 640
-HEIGHT = 360
-WINDOW_WIDTH = 960
-WINDOW_HEIGHT = 540
 PLAYER_WIDTH = 12
 PLAYER_HEIGHT = 16
 START_X = 68
@@ -34,3 +30,10 @@ PLATFORMS = (
     Platform("P16", 250, 90, 52, 8, Color.BLUE),
 )
 START_ID = PLATFORMS[0].id
+
+_P10 = next(platform for platform in PLATFORMS if platform.id == "P10")
+ENEMIES = (
+    EnemySpec(EnemyKind.REVERSER, 118, 198, 102, 14, 9, 75),
+    EnemySpec(EnemyKind.DASHER, 174, 254, 150, 14, 10, 240, 12 * STEP, 24 * STEP),
+    EnemySpec(EnemyKind.CRAWLER, 232, 258, _P10.y - 12, 12, 12, 30),
+)

@@ -1,9 +1,11 @@
-from .game import Game
-from .input import InputAdapter, Key, RawInput, XInput
-from .render import PALETTE, Renderer
-from .stage import FPS, HEIGHT, WIDTH
-from .viewport import RETRY_BUTTON
-from .windows import WindowsWindow, enable_dpi_awareness
+from .controls.adapter import InputAdapter, RawInput
+from .controls.gamepad import XInput
+from .controls.keyboard import Keyboard
+from .display.render import PALETTE, RETRY_BUTTON, Renderer
+from .gameplay.game import Game
+from .gameplay.stage import ENEMIES, FPS
+from .geometry import HEIGHT, WIDTH
+from .window.native import WindowsWindow, enable_dpi_awareness
 
 TITLE = "First Jump"
 
@@ -13,17 +15,13 @@ class Application:
         self.pyxel = pyxel
         self.window = window
         self.gamepad = gamepad
-        self.game = Game()
+        self.game = Game(enemies=ENEMIES)
         self.input = InputAdapter()
         self.renderer = Renderer(pyxel)
-        self._key_codes = {key: getattr(pyxel, f"KEY_{key.name}") for key in Key}
+        self.keyboard = Keyboard(pyxel)
 
     def read_input(self) -> RawInput:
-        return RawInput(
-            keys=frozenset(key for key, code in self._key_codes.items() if self.pyxel.btn(code)),
-            pad=self.gamepad.read(),
-            click=self.window.take_click(),
-        )
+        return self.input.read(self.keyboard.read, self.gamepad.read, self.window.take_click)
 
     def update(self) -> None:
         raw = self.read_input()

@@ -2,8 +2,9 @@ import ctypes
 import unittest
 from unittest.mock import Mock, patch
 
-from first_jump.input import InputAdapter, Key, PadState, RawInput, XInput, _XInputState
-from first_jump.model import Device
+from first_jump.contracts import Device
+from first_jump.controls.adapter import InputAdapter, Key, PadState, RawInput
+from first_jump.controls.gamepad import XInput, _XInputState
 
 
 class InputAdapterTest(unittest.TestCase):
@@ -142,7 +143,7 @@ class XInputTest(unittest.TestCase):
 
         library = Mock()
         library.XInputGetState.side_effect = get_state
-        with patch("first_jump.input.ctypes.WinDLL", return_value=library, create=True):
+        with patch("first_jump.controls.gamepad.ctypes.WinDLL", return_value=library, create=True):
             pad = XInput().read()
         self.assertEqual(pad, PadState(1))
         self.assertEqual([call.args[0] for call in library.XInputGetState.call_args_list], [0, 1])
@@ -156,6 +157,6 @@ class XInputTest(unittest.TestCase):
 
         library = Mock()
         library.XInputGetState.side_effect = get_state
-        with patch("first_jump.input.ctypes.WinDLL", return_value=library, create=True):
+        with patch("first_jump.controls.gamepad.ctypes.WinDLL", return_value=library, create=True):
             pad = XInput().read()
         self.assertEqual(pad, PadState(0, -1.0, left=True, south=True, start=True))

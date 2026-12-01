@@ -1,11 +1,12 @@
-"""Manual Windows runtime probe. Invoke with uv run python tests/runtime_probe.py."""
+"""Manual Windows runtime probe for the existing project virtual environment."""
 
 import pyxel
 
 from first_jump.app import Application, open_window
-from first_jump.input import RawInput, XInput
-from first_jump.render import Ink
-from first_jump.viewport import Viewport
+from first_jump.controls.adapter import RawInput
+from first_jump.controls.gamepad import XInput
+from first_jump.display.render import Ink
+from first_jump.window.viewport import Viewport
 
 
 class RuntimeProbe(Application):

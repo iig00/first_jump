@@ -1,8 +1,10 @@
 import ctypes
 from ctypes import wintypes
 
-from .stage import WINDOW_HEIGHT, WINDOW_WIDTH
 from .viewport import Viewport
+
+WINDOW_WIDTH = 960
+WINDOW_HEIGHT = 540
 
 _GWL_STYLE = -16
 _WS_THICKFRAME = 0x00040000

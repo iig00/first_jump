@@ -99,3 +99,22 @@
 - 2026-12-01: [ARCHITECTURE.md](ARCHITECTURE.md) から図の前の説明と設計書への参照を削除し、図の後に構成要素の説明を、フォルダ階層の右側に各フォルダの役割を追加した。文書の配置を `build/first_jump_architecture_document_preview.png` にまとめて目視確認した。
 - 2026-12-01: 承認された文案を [edit-plan のアーキテクチャ用アセット](.agents/skills/edit-plan/assets/architecture.md) に反映した。文書の記載範囲、基準画像の用途、役割説明の配置を定めた。保存した文面と、構成文書の見出し順、参照リンク、フォルダの説明を確認した。
 - 2026-12-01: 改訂された `edit-plan` に沿って [ARCHITECTURE.md](ARCHITECTURE.md) を編集。plan 2 の設計書に基づく `gameplay/` の詳細図を加え、図の後の役割説明とフォルダごとの役割を照合した。
+- 2026-12-01: plan 2 の `[comp]` を完了。Astra の仕様再検証と計画検証に合格し、構成移行、敵の規則と接触、敵の表示とプレイ確認の実装指示3件をそろえた。[設計書](docs/plans/2_enemy_avoidance/design.md) に両経路の入力候補を記録し、移行前の自動テスト56件の成功を再確認した。
+- 2026-12-01: plan 2 の `[code]` でコードの構成移行、警備ロボ3体の動作・描画とステップ途中の接触判定、30更新後の再開を実装した。移行直後の既存56件と、敵を含む通常・P16経由の両経路を含めた全77件の自動テストが成功。起動口と入力確認スクリプトの読み込み、Pyxel の画像描画も確認した。[作業状況](docs/plans/2_enemy_avoidance/status.md) を検証待ちに更新し、[Windows での手動確認手順](docs/plans/2_enemy_avoidance/noncode-test/windows_playthrough.md) を追加した。
+- 2026-12-01 [verf]。plan 2 の自動テスト77件が成功。Astra のレビューで見つかった更新末尾のゴール着地と敵接触の同時判定を再現し、指示2を実装担当に差し戻した。Windows では通常起動と敵3体の表示を確認した。ユーザーが画面操作を停止したため、残る操作・試遊を指示1・3の保留事項として [作業状況](docs/plans/2_enemy_avoidance/status.md) に記録した。
+- 2026-12-01: ユーザーの指示で、指摘 No.5 に対する直前のコード変更と回帰テスト2件を取り消した。指示2と指摘 No.5 を修正前の「要修正」に戻した。
+- 2026-12-01: 「実装計画を作成」の履歴を調査。`[plan]` 開始後の「問題を解決してください」を受け、`[code]` の実行指示がないまま実装担当への差し戻しを処理していたことを確認した。対策として、各ターンでチャットの役割を確認し、plan 文書に編集範囲を限定し、実装への差し戻しは別の `[code]` チャットに引き継ぐ案を整理した。
+- 2026-12-01: [create-plan](.agents/skills/create-plan/SKILL.md) に、自然文の依頼にも適用する `[plan]` チャットの作業範囲、書き込み先の確認、別チャットでの実装・実装検証への引き継ぎを明記した。`[comp]` で対応する指摘を計画文書に関するものに限定した。`quick_validate.py` の形式検証に合格した。
+- 2026-12-01: `[plan]` チャットで指摘 No.5 の原因を確認し、更新末尾にゴール着地と敵への進入が重なる事例の修正方針と回帰テスト条件を [指示2](docs/plans/2_enemy_avoidance/exec-prompt/active/2_enemy_rules_and_contact.md) に追記した。別チャットの `[code]` 担当に引き継ぐ。
+- 2026-12-01: `[code]` で plan 2 の指摘 No.5 に対応。更新末尾にゴール着地と敵への進入が同時に始まる場合は接触を優先し、折り返しや画面端で端が触れるだけの場合はクリアとした。回帰テスト4件を追加し、全81件が成功した。[作業状況](docs/plans/2_enemy_avoidance/status.md) の指摘 No.5 を完了、指示2を再検証待ちに更新した。
+- 2026-12-01: plan 2 の `noncode-test/README.md` に、記載対象、Markdown の書式、実施結果の記録先を定めた。[Windows の試遊手順](docs/plans/2_enemy_avoidance/noncode-test/windows_playthrough.md) の3項目に手順と合格条件を設け、文書内の参照先を確認した。今回は文書を確認し、Windows の試遊は未実施。
+- 2026-12-01: ユーザーが plan 2 の `noncode-test/README.md` を削除したため、試遊手順と作業記録からリンクを外した。
+- 2026-12-01: [edit-plan](.agents/skills/edit-plan/SKILL.md) に [手動検証のアセット](.agents/skills/edit-plan/assets/noncode-test.md) を追加。手動検証として残す対象、各ケースの3項目、書式の使い分け、実施結果の記録先を定めた。`quick_validate.py` の形式検証に合格し、アセットへの参照先を確認した。
+- 2026-12-01: plan 2 の `[comp]` で仕様と計画を再検証し、双方が Astra のレビューに合格した。設計書の経路入力を既存テストと手動確認手順にそろえ、指示1・3に Windows 手順への参照を追加した。No.5 の修正後再検証と Windows での操作確認は実装検証の残作業として記録した。
+- 2026-12-01 `[verf]`。自動テスト81件と Astra の追加12条件で、更新末尾のゴール着地と敵への進入の判定を再検証した。[指示2](docs/plans/2_enemy_avoidance/exec-prompt/completed/2_enemy_rules_and_contact.md) を完了に移動。Windows の入力確認ウィンドウで中央クリックの論理座標と、右矢印の単発入力による移動を確認した。長押しが必要な項目を [作業状況](docs/plans/2_enemy_avoidance/status.md) に保留として記録した。
+- 2026-12-01: ユーザーの指示により、Windows の試遊手順と `edit-plan` の手動検証アセットに対する直前の実施条件の追記を取り消した。
+- 2026-12-01: Pyxel の `set_btn` で経路入力を再生する確認用スクリプト `build/windows_replay_probe.py` を作成。ウィンドウなしで実行し、方向キー22更新と解放の入力表示、通常・P16 経由の `CLEAR`、P06 の `HIT` と30更新後の再開、保持中の Space と押し直しの違いを確認した。Windows ウィンドウを開く実行は承認されなかったため未実施。
+- 2026-12-01: `create-verifier` と `edit-plan` を、自動実行を前提に代替手段を調べ、実行できなければ `失敗` と実行方法の確認結果を記録する手順に更新した。plan 2 の試遊手順に `tests/windows_replay_probe.py` の実行方法を記載し、方向キー表示、両経路の `CLEAR`、3体それぞれの `HIT` と再開を再生で確認した。Windows 由来の入力と実ウィンドウでの確認は実行できなかったため、指示1・3に `失敗` と試行結果を記録した。既存81件の自動テストと2件のスキル形式検証が成功した。
+- 2026-12-01: First Jump の試遊で未使用の入力手段を調査。現在の Windows アプリ操作 API はキーの保持時間指定に非対応で、実行環境に Win32 の `SendInput` が存在することを確認した。`SendInput` からゲームへの入力は未試験。XInput の接続は検出されなかった。ブラウザー入力の計測用ページは URL ポリシーにより開けなかった。
+- 2026-12-01: `build/windows_sendinput_probe.py` を実行し、実ウィンドウで Win32 の `SendInput` による右矢印367 ms の保持、`Keys: RIGHT` の表示と右移動、解放後に表示が消えることを確認した。試遊手順に確認コマンドを加え、指示1の検証結果に記録した。
+- 2026-12-01: [game-testing](.agents/skills/game-testing/SKILL.md) を追加。ゲームテストの選び方、押下・保持・解放の確認、代替手段の実行、実行できない場合の記録をまとめた。[Windows・Pyxel の参照資料](.agents/skills/game-testing/references/windows-pyxel.md) に確認コマンドと実行済みの範囲を記載した。スキルの形式検証に合格し、参照先と両スクリプトの存在を確認した。
